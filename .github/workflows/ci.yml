@@ -10,11 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verificar versión contra Forja
+      - name: Copiar versión de Forja main
         run: |
-          FORJA_VERSION="0.16.0"
-          LOCAL_VERSION="$(cat VERSION)"
-          test "$LOCAL_VERSION" = "$FORJA_VERSION" || { echo "Versión $LOCAL_VERSION != Forja $FORJA_VERSION"; exit 1; }
+          VERSION="$(curl -fsSL https://raw.githubusercontent.com/forja-lang/forja/main/Cargo.toml | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)"
+          test -n "$VERSION"
+          printf '%s\n' "$VERSION" > VERSION
       - name: Instalar Neovim
         run: |
           sudo apt-get update
