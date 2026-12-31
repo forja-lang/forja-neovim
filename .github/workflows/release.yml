@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Empaquetar
+        id: package
+        run: |
+          VERSION="$(cat VERSION)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          tar --exclude=.git --exclude=.github -czf "forja-neovim-${VERSION}.tar.gz" .
+      - uses: ncipollo/release-action@v1
+        with:
+          tag: v${{ steps.package.outputs.version }}
+          name: Forja Neovim v${{ steps.package.outputs.version }}
+          artifacts: forja-neovim-${{ steps.package.outputs.version }}.tar.gz
+          allowUpdates: true
+          replacesArtifacts: true
+          omitBodyDuringUpdate: true
+          generateReleaseNotes: true
+          makeLatest: true

@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Neovim
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y neovim
+      - name: Cargar el plugin en headless
+        run: |
+          nvim --headless -u NONE             +'set rtp+=.'             +'runtime! plugin/forja.lua'             +'lua assert(vim.fn.exists(":ForjaEjecutar") == 2)'             +'lua assert(require("forja"))'             +qa
