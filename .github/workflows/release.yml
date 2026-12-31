@@ -18,7 +18,9 @@ jobs:
         run: |
           VERSION="$(cat VERSION)"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          tar --exclude=.git --exclude=.github -czf "forja-neovim-${VERSION}.tar.gz" .
+          OUT="$RUNNER_TEMP/forja-neovim-${VERSION}.tar.gz"
+          tar --exclude=.git --exclude=.github -czf "$OUT" .
+          cp "$OUT" "forja-neovim-${VERSION}.tar.gz"
       - uses: ncipollo/release-action@v1
         with:
           tag: v${{ steps.package.outputs.version }}
